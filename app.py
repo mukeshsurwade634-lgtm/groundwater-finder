@@ -70,13 +70,20 @@ if st.session_state.show_map:
         
         st.success(f"तुमच्या प्लॉटची अंदाजे उंची: {plot_elevation} मीटर | सर्वात सखल (पाण्यासाठी अनुकूल) पॉईंट: {lowest_point['latitude']:.5f}, {lowest_point['longitude']:.5f}")
 
-        # हाय-रिझोल्यूशन Esri सॅटेलाइट नकाशा जोडला आहे
+        # OpenStreetMap वापरल्याने रस्ते व परिसर स्पष्ट दिसतील आणि करडा रंग निघून जाईल
         m = folium.Map(
             location=[center_lat, center_lon],
-            zoom_start=17,
-            tiles='https://arcgisonline.com{z}/{y}/{x}',
-            attr='Esri'
+            zoom_start=16
         )
+
+        # पाण्याचा प्रवाह दाखवणारी निळी रेषा (तुमच्या प्लॉटपासून सखल भागाकडे)
+        folium.PolyLine(
+            locations=[[center_lat, center_lon], [lowest_point['latitude'], lowest_point['longitude']]],
+            color="blue",
+            weight=4,
+            dash_array="5, 5",
+            popup="पाण्याच्या उताराची दिशा"
+        ).add_to(m)
 
         folium.Marker(
             [center_lat, center_lon],
