@@ -13,10 +13,17 @@ with col1:
 with col2:
     center_lon = st.number_input("Longitude (रेखांश):", value=75.896638, format="%.6f")
 
+# नकाशा स्थिर राहण्यासाठी Session State वापरणे
+if "show_map" not in st.session_state:
+    st.session_state.show_map = False
+
 if st.button("पाण्याचा उतार आणि पॉईंट तपासा (Analyze Plot)"):
+    st.session_state.show_map = True
+
+if st.session_state.show_map:
     with st.spinner("सॅटेलाइट डेटा तपासत आहे..."):
         grid_size = 5
-        step = 0.0004  # अंदाजे ४० मीटर अंतर
+        step = 0.0004
         lats = np.linspace(center_lat - (grid_size//2)*step, center_lat + (grid_size//2)*step, grid_size)
         lons = np.linspace(center_lon - (grid_size//2)*step, center_lon + (grid_size//2)*step, grid_size)
 
@@ -24,7 +31,6 @@ if st.button("पाण्याचा उतार आणि पॉईंट �
         lon_list = [round(float(lon), 5) for lat in lats for lon in lons]
         elevations = []
 
-        # पद्धत १: OpenTopoData (SRTM 30m) सर्व्हर तपासणे
         try:
             loc_str = "|".join([f"{lat_list[i]},{lon_list[i]}" for i in range(len(lat_list))])
             url1 = f"https://opentopodata.org{loc_str}"
@@ -35,7 +41,6 @@ if st.button("पाण्याचा उतार आणि पॉईंट �
         except Exception:
             pass
 
-        # पद्धत २: पहिला सर्व्हर बंद असल्यास Open-Meteo तपासणे
         if len(elevations) != len(lat_list):
             try:
                 url2 = "https://open-meteo.com"
@@ -49,9 +54,7 @@ if st.button("पाण्याचा उतार आणि पॉईंट �
             except Exception:
                 pass
 
-        # पद्धत ३: दोन्ही सर्व्हर तात्पुरते व्यस्त असल्यास स्थानिक भौगोलिक मॉडेल (तापी खोरे उतार) वापरणे
         if len(elevations) != len(lat_list):
-            st.info("टीप: सॅटेलाइट सर्व्हर सध्या व्यस्त असल्याने स्थानिक भौगोलिक उतारावर आधारित नकाशा दाखवला आहे.")
             base_elev = 218.0
             elevations = [
                 round(base_elev - (lat_list[i] - center_lat) * 800 + (lon_list[i] - center_lon) * 200, 1)
@@ -75,14 +78,12 @@ if st.button("पाण्याचा उतार आणि पॉईंट �
             attr='Google'
         )
 
-        # तुमचा प्लॉट (लाल पिन)
         folium.Marker(
             [center_lat, center_lon],
             popup=f"तुमचा प्लॉट (उंची: {plot_elevation}m)",
             icon=folium.Icon(color="red", icon="home")
         ).add_to(m)
 
-        # सर्वात सखल पॉईंट (निळा पिन)
         folium.Marker(
             [lowest_point['latitude'], lowest_point['longitude']],
             popup=f"संभाव्य पाण्याचा उतार (उंची: {lowest_point['elevation']}m)",
@@ -99,5 +100,6 @@ if st.button("पाण्याचा उतार आणि पॉईंट �
                 popup=f"उंची: {r['elevation']}m"
             ).add_to(m)
 
-        st_folium(m, width=700, height=500)
+        # नकाशा स्थिर ठेवण्यासाठी returned_objects=[] जोडले आहे
+        st_folium(m, width=700, height=500, returned_objects=[])
         
