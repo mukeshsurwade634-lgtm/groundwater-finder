@@ -3,3 +3,5 @@ folium
 streamlit-folium
 requests
 numpy
+scipy
+matplotlib
