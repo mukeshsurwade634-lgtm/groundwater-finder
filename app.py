@@ -13,7 +13,6 @@ with col1:
 with col2:
     center_lon = st.number_input("Longitude (रेखांश):", value=75.896638, format="%.6f")
 
-# नकाशा स्थिर राहण्यासाठी Session State वापरणे
 if "show_map" not in st.session_state:
     st.session_state.show_map = False
 
@@ -71,11 +70,12 @@ if st.session_state.show_map:
         
         st.success(f"तुमच्या प्लॉटची अंदाजे उंची: {plot_elevation} मीटर | सर्वात सखल (पाण्यासाठी अनुकूल) पॉईंट: {lowest_point['latitude']:.5f}, {lowest_point['longitude']:.5f}")
 
+        # हाय-रिझोल्यूशन Esri सॅटेलाइट नकाशा जोडला आहे
         m = folium.Map(
             location=[center_lat, center_lon],
-            zoom_start=18,
-            tiles='https://google.com{x}&y={y}&z={z}',
-            attr='Google'
+            zoom_start=17,
+            tiles='https://arcgisonline.com{z}/{y}/{x}',
+            attr='Esri'
         )
 
         folium.Marker(
@@ -100,6 +100,5 @@ if st.session_state.show_map:
                 popup=f"उंची: {r['elevation']}m"
             ).add_to(m)
 
-        # नकाशा स्थिर ठेवण्यासाठी returned_objects=[] जोडले आहे
         st_folium(m, width=700, height=500, returned_objects=[])
         
